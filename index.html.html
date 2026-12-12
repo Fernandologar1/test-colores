@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test de los cuatro colores</title>
+<meta name="claude:search" content="Test interactivo de diez preguntas que sitúa a cada persona en uno de los cuatro colores de comunicación: rojo, amarillo, verde y azul. Mientras se responde, un punto se mueve en una matriz de dos ejes; al final muestra el color dominante, el secundario y cómo comunicarse con cada perfil.  Fondo oscuro con los cuatro colores como acentos. Similar a un cuestionario DISC o de estilos de comunicación para usar en clase.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#10141b;--panel:#181e28;--line:#2a3342;--ink:#eef1f6;--mute:#9aa6b8;--R:#e5483b;--Y:#f2c230;--G:#3fae6a;--B:#3b82e6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(32px,5vw,50px)}
+header p{color:var(--mute);margin:10px 0 0;max-width:60ch}
+.strip{display:flex;height:8px}.strip i{flex:1}
+label.nm{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute)}
+label.nm input{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-size:16px;width:240px;max-width:100%}
+</style>
+<div class="strip" aria-hidden="true"><i style="background:var(--R)"></i><i style="background:var(--Y)"></i><i style="background:var(--G)"></i><i style="background:var(--B)"></i></div>
+<header class="band">
+ <div class="wrap">
+  <div>
+   <h1>Test de los cuatro colores</h1>
+   <p>Diez preguntas. Elige la opción que describe lo que <strong>sueles hacer</strong>, no lo que te gustaría hacer. No hay respuestas buenas ni malas.</p>
+  </div>
+  <label class="nm">Tu nombre (opcional)<input id="nombre" type="text" autocomplete="off" placeholder="Escribe tu nombre"></label>
+ </div>
+</header>
+
+<style>
+main .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
+@media(max-width:820px){main .wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,32px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--mute);font-size:14px}
+.bar{height:6px;background:var(--line);border-radius:6px;margin:12px 0 22px;overflow:hidden}
+.bar b{display:block;height:100%;width:0;background:var(--ink);transition:width .3s}
+#q{font-size:clamp(22px,2.6vw,30px);margin-bottom:20px}
+#opts{display:grid;gap:10px}
+.op{display:flex;gap:14px;align-items:center;text-align:left;width:100%;min-height:56px;padding:12px 16px;background:transparent;border:1px solid var(--line);border-radius:12px;cursor:pointer;transition:border-color .15s,background .15s}
+.op:hover{border-color:var(--mute);background:#1f2632}
+.op[aria-pressed=true]{border-color:var(--ink);background:#232b38}
+.op kbd{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font:600 14px Inter,sans-serif;color:var(--mute)}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:12px}
+.ghost{background:none;border:1px solid var(--line);border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;color:var(--mute)}
+.ghost:disabled{opacity:.35;cursor:default}
+.hint{font-size:13px;color:var(--mute)}
+</style>
+<main class="band" style="padding-top:0">
+ <div class="wrap">
+  <section class="card" id="quiz" aria-live="polite">
+   <div class="top"><span id="cnt">Pregunta 1 de 10</span><span id="pct">0 %</span></div>
+   <div class="bar"><b id="prog"></b></div>
+   <h2 id="q"></h2>
+   <div id="opts" role="group" aria-label="Opciones de respuesta"></div>
+   <div class="nav"><button class="ghost" id="back" type="button">← Anterior</button><span class="hint">Teclas 1–4 para responder</span></div>
+  </section>
+
+<style>
+.map h3{font-size:18px;margin-bottom:4px}
+.map p{color:var(--mute);font-size:14px;margin:0 0 16px}
+.grid{position:relative;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;aspect-ratio:1;border-radius:14px;overflow:hidden}
+.qd{display:flex;flex-direction:column;justify-content:space-between;padding:14px;font-family:Sora,sans-serif;font-weight:700;font-size:clamp(16px,2vw,20px);transition:opacity .3s}
+.qd small{font:500 13px Inter,sans-serif;opacity:.85}
+.qd.R{background:var(--R);color:#fff}.qd.Y{background:var(--Y);color:#1a1405;text-align:right}
+.qd.B{background:var(--B);color:#fff;justify-content:flex-end;flex-direction:column-reverse}.qd.G{background:var(--G);color:#06170c;text-align:right;flex-direction:column-reverse}
+.dim .qd{opacity:.55}.dim .qd.on{opacity:1}
+.axisx,.axisy{position:absolute;background:rgba(0,0,0,.35)}
+.axisx{left:0;right:0;top:50%;height:2px;margin-top:-1px}.axisy{top:0;bottom:0;left:50%;width:2px;margin-left:-1px}
+#dot{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#fff;border:4px solid #10141b;box-shadow:0 4px 14px rgba(0,0,0,.45);transition:left .45s,top .45s}
+.lbls{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:8px}
+.vl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:8px}
+</style>
+  <aside class="card map">
+   <h3>Tu posición en el mapa</h3>
+   <p>El punto se mueve con cada respuesta.</p>
+   <div class="vl"><span>↑ Extrovertido: se recarga con gente</span></div>
+   <div class="grid" id="grid">
+    <div class="qd R" data-c="R">Rojo<small>Dominante</small></div>
+    <div class="qd Y" data-c="Y">Amarillo<small>Inspirador</small></div>
+    <div class="qd B" data-c="B">Azul<small>Analítico</small></div>
+    <div class="qd G" data-c="G">Verde<small>Estable</small></div>
+    <i class="axisx"></i><i class="axisy"></i><span id="dot" aria-hidden="true"></span>
+   </div>
+   <div class="vl" style="margin:8px 0 0"><span>↓ Introvertido: se recarga en calma</span></div>
+   <div class="lbls"><span>← Tareas y lógica</span><span>Personas y emoción →</span></div>
+  </aside>
+ </div>
+</main>
+
+<style>
+#res{display:none}
+#res.show{display:block}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:stretch}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.big{border-radius:18px;padding:clamp(22px,4vw,40px);display:flex;flex-direction:column;justify-content:space-between;gap:18px;min-height:260px}
+.big .who{font-size:15px;opacity:.85}
+.big h2{font-size:clamp(36px,6vw,58px)}
+.big p{margin:0;font-size:17px;max-width:46ch}
+.sec{font-size:15px;opacity:.9}
+.bars{display:grid;gap:14px}
+.row{display:grid;grid-template-columns:90px minmax(0,1fr) 48px;align-items:center;gap:12px;font-size:15px}
+.row .t{height:22px;background:var(--line);border-radius:6px;overflow:hidden}
+.row .t b{display:block;height:100%;border-radius:6px}
+.row span:last-child{text-align:right;font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,24px);margin-top:clamp(16px,3vw,32px)}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+.cols h3{font-size:17px;margin-bottom:10px}
+.cols ul{margin:0;padding-left:18px}.cols li{margin-bottom:6px}
+.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.btn{border:0;border-radius:10px;padding:12px 20px;min-height:44px;font-weight:600;cursor:pointer;background:var(--ink);color:var(--bg)}
+#msg{font-size:14px;color:var(--mute);align-self:center}
+</style>
+<section class="band" id="res" aria-live="polite" style="padding-top:0">
+ <div class="wrap">
+  <div class="hero">
+   <div class="big" id="bigcard">
+    <div class="who" id="who"></div>
+    <div><h2 id="rc"></h2><p id="rd" style="margin-top:12px"></p></div>
+    <div class="sec" id="rs"></div>
+   </div>
+   <div class="card"><h3 style="font-size:18px;margin-bottom:18px">Tu mezcla de colores</h3><div class="bars" id="bars"></div>
+    <div class="act"><button class="btn" id="send" type="button" hidden>Enviar al grupo</button><button class="btn" id="copy" type="button">Copiar resultado</button><button class="ghost" id="again" type="button">Repetir el test</button><span id="msg"></span></div>
+   </div>
+  </div>
+  <div class="cols">
+   <div class="card"><h3>Tus fortalezas</h3><ul id="rf"></ul></div>
+   <div class="card"><h3>Tu punto ciego</h3><ul id="rb"></ul></div>
+   <div class="card"><h3>Cómo comunicarse contigo</h3><ul id="rh"></ul></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.adapt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+@media(max-width:900px){.adapt{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.adapt{grid-template-columns:minmax(0,1fr)}}
+.ad{border-radius:14px;padding:18px;background:var(--panel);border-top:6px solid}
+.ad h3{font-size:17px;margin-bottom:6px}
+.ad p{margin:0 0 8px;font-size:15px}
+.ad .k{color:var(--mute);font-size:13px}
+footer{color:var(--mute);font-size:14px}
+footer p{max-width:80ch;margin:0}
+</style>
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <h2 style="font-size:clamp(24px,3vw,32px)">Cómo hablar con cada color</h2>
+  <div class="adapt" id="adapt"></div>
+ </div>
+</section>
+<style>
+#grp{border-top:1px solid var(--line)}
+#grp h2{font-size:clamp(28px,4vw,40px)}
+.gi{color:var(--mute);max-width:64ch;margin:10px 0 18px}
+.gbar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;margin-bottom:20px}
+.gbar label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute)}
+.gbar input,.addr input{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-size:16px;width:240px;max-width:100%}
+#gstat{font-size:14px;color:var(--mute);padding-bottom:12px}
+.ggrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
+@media(max-width:820px){.ggrid{grid-template-columns:minmax(0,1fr)}}
+#gdots{position:absolute;inset:0}
+.pd{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#fff;color:#10141b;border:3px solid #10141b;display:grid;place-items:center;font:700 12px Inter,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+.gempty{position:absolute;inset:auto 0 50%;transform:translateY(50%);text-align:center;font-weight:600;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6);padding:0 20px}
+#gtot{font-family:Sora,sans-serif;font-size:40px;font-weight:700;line-height:1}
+#gtot small{display:block;font:500 14px Inter,sans-serif;color:var(--mute);margin-top:4px}
+.gh{font-size:16px;margin:24px 0 10px}
+.addr{display:flex;flex-wrap:wrap;gap:8px}
+.cb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.cb button{min-height:48px;border:0;border-radius:10px;font-weight:600;cursor:pointer}
+#glist{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:280px;overflow:auto}
+#glist li{display:flex;align-items:center;gap:10px;font-size:15px}
+#glist i{width:14px;height:14px;border-radius:4px;flex:none}
+#glist span{flex:1}
+#glist button{background:none;border:0;color:var(--mute);cursor:pointer;min-width:44px;min-height:36px;font-size:18px}
+</style>
+<section class="band" id="grp" hidden>
+ <div class="wrap">
+  <h2>Modo grupo</h2>
+  <p class="gi">Reúne los resultados de la clase en un solo mapa. Cada participante pulsa «Enviar al grupo» al terminar, o el formador añade a mano el color que dice cada persona. Usad todos el mismo código de grupo.</p>
+  <div class="gbar">
+   <label>Código del grupo<input id="gcode" type="text" autocomplete="off" maxlength="30" placeholder="Ej.: FP-URJC-1"></label>
+   <span id="gstat"></span>
+  </div>
+  <div class="ggrid">
+   <div class="card map">
+    <div class="vl"><span>↑ Extrovertido</span></div>
+    <div class="grid">
+     <div class="qd R">Rojo<small>Dominante</small></div>
+     <div class="qd Y">Amarillo<small>Inspirador</small></div>
+     <div class="qd B">Azul<small>Analítico</small></div>
+     <div class="qd G">Verde<small>Estable</small></div>
+     <i class="axisx"></i><i class="axisy"></i><div id="gdots"></div>
+    </div>
+    <div class="vl" style="margin:8px 0 0"><span>↓ Introvertido</span></div>
+    <div class="lbls"><span>← Tareas y lógica</span><span>Personas y emoción →</span></div>
+   </div>
+   <div class="card">
+    <div id="gtot">0<small>participantes</small></div>
+    <h3 class="gh">Color dominante en el grupo</h3>
+    <div class="bars" id="gbars"></div>
+    <h3 class="gh">Añadir a mano</h3>
+    <div class="addr"><input id="gname" type="text" autocomplete="off" placeholder="Nombre de la persona"></div>
+    <div class="cb" id="gadd">
+     <button type="button" data-k="R" style="background:var(--R);color:#fff">Rojo</button>
+     <button type="button" data-k="Y" style="background:var(--Y);color:#1a1405">Amarillo</button>
+     <button type="button" data-k="G" style="background:var(--G);color:#06170c">Verde</button>
+     <button type="button" data-k="B" style="background:var(--B);color:#fff">Azul</button>
+    </div>
+    <h3 class="gh">Participantes</h3>
+    <ul id="glist"></ul>
+    <div class="act"><button class="ghost" id="gclear" type="button">Vaciar grupo</button><span class="hint" id="gmsg"></span></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<footer class="band" style="padding-top:0">
+ <div class="wrap"><p>Basado en el modelo DISC de William M. Marston (1928), popularizado con colores por Thomas Erikson. Es una herramienta para hablar de estilos de comunicación, no un test psicológico validado: describe cómo tiendes a actuar en un contexto, no quién eres. No lo uses para seleccionar ni evaluar a personas.</p></div>
+</footer>
+
+<script>
+{
+const C={
+ R:{n:'Rojo',s:'Dominante',fg:'#fff',d:'Directo, decidido y orientado a resultados. Quieres avanzar rápido y te cuesta perder el tiempo.',
+  f:['Decides con rapidez','Asumes retos y responsabilidades','Mantienes el foco en el objetivo'],
+  b:['Puedes sonar brusco o impaciente','Escuchas poco cuando tienes prisa','Pasas por alto cómo se sienten los demás'],
+  h:['Ve al grano: qué pasa y qué se espera','Da un objetivo claro y un plazo concreto','Ofrece opciones y deja que decida']},
+ Y:{n:'Amarillo',s:'Inspirador',fg:'#1a1405',d:'Entusiasta, creativo y sociable. Buscas conectar con la gente, generar ilusión y huir de la rigidez.',
+  f:['Contagias energía y entusiasmo','Generas ideas y conexiones','Facilitas el buen clima en el grupo'],
+  b:['Te dispersas y dejas cosas a medias','Prometes más de lo que puedes cumplir','Los detalles y la rutina te aburren'],
+  h:['Empieza por una visión atractiva','Reconoce primero lo positivo','Deja margen creativo y un clima distendido']},
+ G:{n:'Verde',s:'Estable',fg:'#06170c',d:'Tranquilo, leal y orientado a la armonía. Escuchas más de lo que hablas y cuidas del equipo.',
+  f:['Escuchas de verdad','Generas confianza y estabilidad','Eres constante y fiable'],
+  b:['Callas cuando deberías hablar','Te resistes a los cambios bruscos','Evitas el conflicto aunque haga falta'],
+  h:['Explica el porqué de las cosas','Muestra que no habrá caos ni presión extra','Pregunta cómo está y dale tiempo para pensar']},
+ B:{n:'Azul',s:'Analítico',fg:'#fff',d:'Analítico, preciso y metódico. Necesitas datos, estructura y claridad antes de actuar.',
+  f:['Eres riguroso y detectas errores','Planificas con orden','Tus decisiones están bien fundadas'],
+  b:['Puedes bloquearte analizando','Pareces distante o crítico','Te cuesta improvisar'],
+  h:['Define pasos, métricas y plazos','Usa hechos, cifras y fuentes, no vaguedades','Da la información con antelación']}
+};
+const Q=[
+ ['En una reunión de trabajo, tú sueles…',{R:'Llevar la conversación hacia una decisión',Y:'Animar el ambiente y lanzar ideas',G:'Escuchar y procurar que todos se sientan cómodos',B:'Preguntar por datos y detalles'}],
+ ['Cuando te encargan algo nuevo, lo primero que quieres saber es…',{R:'Qué resultado se espera y para cuándo',Y:'Qué posibilidades abre y con quién lo haré',G:'Por qué se hace y cómo afectará al equipo',B:'Qué pasos, criterios e información hay'}],
+ ['Ante un desacuerdo con un compañero…',{R:'Lo planteo de frente y cuanto antes',Y:'Le quito hierro con humor y lo hablamos',G:'Espero a que se calmen las cosas; prefiero no tensar',B:'Repaso los hechos antes de decir nada'}],
+ ['Después de un día intenso, recargas energía…',{R:'Haciendo algo activo o un reto',Y:'Quedando con gente',G:'Con un rato tranquilo con los tuyos',B:'A solas, leyendo u ordenando tus cosas'}],
+ ['Lo que más te irrita en el trabajo es…',{R:'La lentitud y la indecisión',Y:'La rutina y las normas rígidas',G:'Los cambios bruscos y la presión',B:'La improvisación y los errores evitables'}],
+ ['Cuando explicas algo, tiendes a…',{R:'Ir directo a la conclusión',Y:'Contar ejemplos e historias',G:'Asegurarte de que el otro lo ha entendido',B:'Dar contexto, datos y un orden lógico'}],
+ ['Si anuncian un cambio importante en tu organización…',{R:'Lo apoyo si mejora resultados, y quiero empezar ya',Y:'Me entusiasma la novedad',G:'Necesito tiempo y saber cómo afecta a las personas',B:'Quiero ver el plan y los riesgos'}],
+ ['Tus compañeros te describirían como una persona…',{R:'Decidida',Y:'Entusiasta',G:'De confianza',B:'Rigurosa'}],
+ ['Ante una decisión importante…',{R:'Decido rápido y corrijo sobre la marcha',Y:'Me guío por la intuición y lo que me ilusiona',G:'Consulto a otros y busco el consenso',B:'Comparo opciones hasta estar seguro'}],
+ ['Si un proyecto sale mal, lo primero que haces es…',{R:'Buscar una solución y pasar a la acción',Y:'Levantar el ánimo del grupo',G:'Cuidar de que nadie quede señalado',B:'Analizar qué falló para que no se repita'}]
+];
+const K=['R','Y','G','B'];
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let st={a:Array(10).fill(null),i:0,ord:Q.map(()=>shuffle(K)),name:''};
+const save=()=>{try{localStorage.setItem('test4c',JSON.stringify(st))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem('test4c')||'null');if(s&&Array.isArray(s.a)&&s.a.length===10&&Array.isArray(s.ord))st=s}catch(e){}
+window.claude?.hot?.snapshot?.(()=>st);
+const counts=()=>{const c={R:0,Y:0,G:0,B:0};st.a.forEach(k=>{if(k)c[k]++});return c};
+
+function moveDot(){
+ const c=counts(),n=c.R+c.Y+c.G+c.B;
+ const x=n?50+45*((c.Y+c.G)-(c.R+c.B))/n:50, y=n?50-45*((c.R+c.Y)-(c.G+c.B))/n:50;
+ $('dot').style.left=x+'%';$('dot').style.top=y+'%';
+ const g=$('grid');g.classList.toggle('dim',n>0);
+ const max=Math.max(c.R,c.Y,c.G,c.B);
+ g.querySelectorAll('.qd').forEach(q=>q.classList.toggle('on',n>0&&c[q.dataset.c]===max));
+}
+function render(){
+ const i=st.i,done=st.a.filter(Boolean).length;
+ $('cnt').textContent='Pregunta '+(i+1)+' de 10';
+ $('pct').textContent=Math.round(done*10)+' %';
+ $('prog').style.width=done*10+'%';
+ $('q').textContent=Q[i][0];
+ $('opts').innerHTML=st.ord[i].map((k,j)=>'<button class="op" type="button" data-k="'+k+'" aria-pressed="'+(st.a[i]===k)+'"><kbd>'+(j+1)+'</kbd><span>'+Q[i][1][k]+'</span></button>').join('');
+ $('back').disabled=i===0;
+ moveDot();
+}
+function pick(k){
+ st.a[st.i]=k;
+ if(st.a.every(Boolean)&&st.i===9){save();render();showRes();return}
+ const nx=st.a.findIndex((v,j)=>!v&&j>st.i);
+ st.i=nx>=0?nx:(st.a.findIndex(v=>!v)>=0?st.a.findIndex(v=>!v):Math.min(st.i+1,9));
+ save();render();
+ if(st.a.every(Boolean))showRes();
+}
+function result(){
+ const c=counts(),s=K.slice().sort((a,b)=>c[b]-c[a]);
+ const top=s.filter(k=>c[k]===c[s[0]]);
+ return {c,s,top};
+}
+function showRes(){
+ const {c,s,top}=result(),d=top[0],name=st.name.trim();
+ const card=$('bigcard');card.style.background='var(--'+d+')';card.style.color=C[d].fg;
+ $('who').textContent=name?name+', tu color dominante es':'Tu color dominante es';
+ $('rc').textContent=top.length>1?top.map(k=>C[k].n).join(' y '):C[d].n+' · '+C[d].s;
+ $('rd').textContent=top.length>1?'Empate entre '+top.map(k=>C[k].n.toLowerCase()).join(' y ')+': tu estilo combina ambos según el contexto.':C[d].d;
+ const sec=top.length>1?null:s.find(k=>k!==d&&c[k]>0);
+ $('rs').textContent=sec?'Color secundario: '+C[sec].n.toLowerCase()+' ('+c[sec]*10+' %)':'';
+ $('bars').innerHTML=s.map(k=>'<div class="row"><span>'+C[k].n+'</span><span class="t"><b style="width:'+c[k]*10+'%;background:var(--'+k+')"></b></span><span>'+c[k]*10+' %</span></div>').join('');
+ const li=a=>a.map(x=>'<li>'+x+'</li>').join('');
+ $('rf').innerHTML=li(C[d].f);$('rb').innerHTML=li(C[d].b);$('rh').innerHTML=li(C[d].h);
+ $('res').classList.add('show');$('msg').textContent='Dile tu color al formador: '+top.map(k=>C[k].n.toLowerCase()).join(' y ')+'.';
+ $('res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+}
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.op');if(b)pick(b.dataset.k)});
+$('back').addEventListener('click',()=>{if(st.i>0){st.i--;save();render()}});
+document.addEventListener('keydown',e=>{
+ if(e.target.tagName==='INPUT')return;
+ const n=+e.key;if(n>=1&&n<=4){pick(st.ord[st.i][n-1])}
+});
+$('nombre').value=st.name||'';
+$('nombre').addEventListener('input',e=>{st.name=e.target.value;save();if($('res').classList.contains('show'))showRes()});
+$('again').addEventListener('click',()=>{st={a:Array(10).fill(null),i:0,ord:Q.map(()=>shuffle(K)),name:st.name,code:st.code};save();$('res').classList.remove('show');render();$('quiz').scrollIntoView()});
+$('copy').addEventListener('click',async()=>{
+ const {c,s,top}=result(),name=st.name.trim();
+ const t=(name?name+': ':'')+'color dominante '+top.map(k=>C[k].n).join(' y ')+' · '+s.map(k=>C[k].n+' '+c[k]*10+' %').join(', ');
+ try{await navigator.clipboard.writeText(t);$('msg').textContent='Copiado'}catch(e){$('msg').textContent=t}
+});
+$('adapt').innerHTML=K.map(k=>'<div class="ad" style="border-color:var(--'+k+')"><h3>Con un '+C[k].n.toLowerCase()+'</h3><p>'+C[k].h.join('. ')+'.</p><p class="k">Evita: '+({R:'rodeos y contexto largo',Y:'tablas y tono plano',G:'prisas y cambios sin explicar',B:'exageraciones y cifras sin fuente'})[k]+'</p></div>').join('');
+/* ---------- Modo grupo ---------- */
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const norm=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,30);
+let db=null,me=null,canEd=false,unsub=null,gdocs=[],gtimer=null,live=false;
+const gkey=c=>'test4c_g_'+c;
+const loadL=c=>{try{return JSON.parse(localStorage.getItem(gkey(c))||'[]')}catch(e){return[]}};
+const saveL=(c,a)=>{try{localStorage.setItem(gkey(c),JSON.stringify(a))}catch(e){}};
+const stat=t=>{$('gstat').textContent=t};
+const gmsg=t=>{$('gmsg').textContent=t};
+function subscribe(){
+ if(unsub){unsub();unsub=null}
+ clearTimeout(gtimer);gdocs=[];
+ const code=norm(st.code);
+ if(!code){stat('Escribe un código para ver el grupo.');renderG();return}
+ if(db){
+  stat('Conectando…');
+  gtimer=setTimeout(()=>stat('No se puede conectar todavía; los datos pueden no estar al día.'),10000);
+  unsub=db.collection('res').where('code','==',code).onSnapshot(s=>{
+   if(!s.metadata.fromCache){clearTimeout(gtimer);stat('Resultados compartidos en directo.')}
+   gdocs=s.docs.map(d=>Object.assign({id:d.id},d.data()));renderG();
+  },()=>{clearTimeout(gtimer);goLocal('No se pudo leer el grupo compartido; se guarda en este dispositivo.')});
+ }else{gdocs=loadL(code);stat('Modo local: los resultados se guardan en este dispositivo.');renderG()}
+}
+function goLocal(t){db=null;live=false;subscribe();if(t)stat(t)}
+async function addEntry(o){
+ const code=norm(st.code);if(!code){$('gcode').focus();stat('Primero escribe un código de grupo.');return false}
+ o.code=code;o.t=Date.now();
+ if(db){
+  try{
+   let ref;
+   if(o.src==='self'&&me){try{ref=db.doc('res/'+me)}catch(e){ref=db.collection('res').doc()}}else ref=db.collection('res').doc();
+   await ref.set(o);return true;
+  }catch(e){if(e&&e.code==='invalid_argument'){goLocal('No tienes permiso para escribir en el grupo compartido; se guarda en este dispositivo.')}else{gmsg('No se pudo guardar. Inténtalo de nuevo.');return false}}
+ }
+ const a=loadL(code);
+ if(o.src==='self'&&o.name){const i=a.findIndex(x=>x.src==='self'&&x.name===o.name);if(i>=0)a.splice(i,1)}
+ a.push(Object.assign({id:'l'+Date.now()+Math.random().toString(36).slice(2,6)},o));saveL(code,a);gdocs=a;renderG();return true;
+}
+async function delEntry(id){
+ const code=norm(st.code);
+ if(db){try{await db.doc('res/'+id).delete()}catch(e){gmsg('No tienes permiso para borrar.')}return}
+ const a=loadL(code).filter(x=>x.id!==id);saveL(code,a);gdocs=a;renderG();
+}
+const hsh=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))|0;return h};
+function renderG(){
+ const list=gdocs.filter(d=>d&&d.c&&Array.isArray(d.top)&&d.top.length);
+ const dom={R:0,Y:0,G:0,B:0};
+ list.forEach(d=>d.top.forEach(k=>{if(k in dom)dom[k]+=1/d.top.length}));
+ const n=list.length;
+ $('gtot').innerHTML=n+'<small>'+(n===1?'participante':'participantes')+'</small>';
+ $('gbars').innerHTML=K.slice().sort((a,b)=>dom[b]-dom[a]).map(k=>{const p=n?Math.round(dom[k]/n*100):0;return '<div class="row"><span>'+C[k].n+'</span><span class="t"><b style="width:'+p+'%;background:var(--'+k+')"></b></span><span>'+p+' %</span></div>'}).join('');
+ $('gdots').innerHTML=n?list.map(d=>{
+  const c=d.c,s=(+c.R||0)+(+c.Y||0)+(+c.G||0)+(+c.B||0)||1,h=hsh(d.id);
+  let x=50+42*(((+c.Y||0)+(+c.G||0))-((+c.R||0)+(+c.B||0)))/s+((h%9)-4)*1.2;
+  let y=50-42*(((+c.R||0)+(+c.Y||0))-((+c.G||0)+(+c.B||0)))/s+(((h>>4)%9)-4)*1.2;
+  x=Math.max(6,Math.min(94,x));y=Math.max(6,Math.min(94,y));
+  const ini=String(d.name||'?').trim().split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase()||'?';
+  return '<span class="pd" style="left:'+x+'%;top:'+y+'%" title="'+esc(d.name||'Sin nombre')+'">'+esc(ini)+'</span>';
+ }).join(''):'<div class="gempty">Aún no hay resultados en este grupo</div>';
+ $('glist').innerHTML=list.slice().sort((a,b)=>(a.t||0)-(b.t||0)).map(d=>'<li><i style="background:var(--'+(d.top[0] in C?d.top[0]:'R')+')"></i><span>'+esc(d.name||'Sin nombre')+' · '+esc(d.top.filter(k=>k in C).map(k=>C[k].n).join(' y '))+'</span>'+((canEd||!db)?'<button type="button" data-del="'+esc(d.id)+'" aria-label="Quitar">×</button>':'')+'</li>').join('')||'<li style="color:var(--mute)">Nadie todavía.</li>';
+ $('gclear').style.display=(canEd||!db)&&n?'':'none';
+}
+$('gcode').value=st.code||'';
+$('gcode').addEventListener('change',e=>{st.code=norm(e.target.value);e.target.value=st.code;save();subscribe()});
+$('gadd').addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const k=b.dataset.k,name=$('gname').value.trim();
+ if(await addEntry({name:name||'Sin nombre',c:{R:0,Y:0,G:0,B:0,[k]:10},top:[k],src:'manual'})){$('gname').value='';$('gname').focus();gmsg('Añadido: '+C[k].n.toLowerCase())}
+});
+$('glist').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b)delEntry(b.dataset.del)});
+let armed=false;
+$('gclear').addEventListener('click',async()=>{
+ if(!armed){armed=true;$('gclear').textContent='Pulsa otra vez para vaciar';setTimeout(()=>{armed=false;$('gclear').textContent='Vaciar grupo'},4000);return}
+ armed=false;$('gclear').textContent='Vaciar grupo';
+ for(const d of gdocs.slice())await delEntry(d.id);
+});
+$('send').addEventListener('click',async()=>{
+ const {c,top}=result();
+ if(!norm(st.code)){$('grp').scrollIntoView();$('gcode').focus();$('msg').textContent='Escribe el código del grupo abajo y vuelve a enviar.';return}
+ const tell='Dile tu color al formador: '+top.map(k=>C[k].n.toLowerCase()).join(' y ')+'.';
+ if(!db){$('msg').textContent='Desde este dispositivo no se puede enviar al grupo. '+tell;return}
+ try{
+  let ref;try{ref=db.doc('res/'+me)}catch(e){ref=db.collection('res').doc()}
+  if(!me)ref=db.collection('res').doc();
+  await ref.set({name:st.name.trim()||'Sin nombre',c:Object.assign({},c),top:top.slice(),src:'self',code:norm(st.code),t:Date.now()});
+  $('msg').textContent='Enviado al grupo '+norm(st.code);
+ }catch(e){$('msg').textContent=(e&&e.code==='invalid_argument'?'No tienes permiso para enviar al grupo. ':'No se pudo enviar. ')+tell}
+});
+(async()=>{
+ const cl=window.claude;
+ if(cl&&cl.use){
+  try{db=await cl.use('db')}catch(e){db=null}
+  try{const u=await cl.use('user');if(u){me=await u.id();canEd=(await u.canEdit())??false}}catch(e){}
+  live=!!db;
+ }
+ subscribe();
+})();
+subscribe();
+
+render();
+if(st.a.every(Boolean))showRes();
+}
+</script>
+</body>
+</html>
